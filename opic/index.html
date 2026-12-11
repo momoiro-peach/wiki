@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fa">
+<title>OPIc IM 스크립트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#f5f7fa; --card:#fff; --ink:#2b3542; --mute:#5f6b79; --line:#e2e7ee;
+  --accent:#2f5d8a; --accent-soft:#e8eff6; --teal:#23786a; --teal-soft:#e2f1ee; --amber:#8a5a00; --amber-soft:#fbf1da;
+  --font:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; --r:10px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12161c; --card:#1a2029; --ink:#e6eaf0; --mute:#a2adbb; --line:#2a323e;
+  --accent:#8db6e0; --accent-soft:#222c3a; --teal:#7cc2b6; --teal-soft:#1d2d2b; --amber:#e0b665; --amber-soft:#2f2a1b}}
+*{box-sizing:border-box}
+html{scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--font);-webkit-text-size-adjust:100%}
+button,select,input,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 80px}
+
+.top{padding:22px 0 12px}
+.top .sub{font-size:.85rem;color:var(--mute)}
+.top h1{margin:2px 0 6px;font:700 1.4rem/1.35 var(--font);color:var(--accent)}
+.goal{display:flex;gap:6px;flex-wrap:wrap;font-size:.8rem}
+.goal span{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 8px}
+.goal .p{background:var(--teal-soft);color:var(--teal)}
+
+.bar{padding:4px 0 0}
+.bar .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bar input[type=search]{flex:1 1 180px;min-width:0;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.tg{display:inline-flex;align-items:center;gap:4px;font-size:.85rem;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;user-select:none}
+.tg input{margin:0;accent-color:var(--accent)}
+.btn{font-size:.85rem;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.btn:hover{background:var(--accent-soft)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+select.btn{padding:5px 6px}
+.chips{position:sticky;top:0;z-index:9;background:var(--bg);margin:8px -16px 0;padding:8px 16px;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.chips a{flex:none;font-size:.8rem;text-decoration:none;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card)}
+.chips a:hover{color:var(--accent);border-color:var(--accent)}
+
+h2.sec{margin:30px 0 10px;font:700 1.1rem var(--font);color:var(--accent);padding-left:10px;border-left:4px solid var(--accent)}
+h3.topic{margin:22px 0 8px;font:700 1rem var(--font)}
+.notes{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 16px 8px 32px;margin:0}
+.notes li{margin:3px 0}
+.notes b{color:var(--accent)}
+
+.qa{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:0 0 10px}
+.qa.done{border-left:4px solid var(--teal)}
+.q{display:flex;gap:8px;align-items:flex-start;font-weight:700;color:var(--accent);line-height:1.5}
+.q .lb{flex:none;background:var(--accent-soft);border-radius:6px;padding:0 7px;font-size:.85rem}
+.q .tx{flex:1}
+.a{margin:8px 0 0;font-size:1.02rem}
+.a b{color:var(--teal);font-weight:700}
+.k{margin:8px 0 0;font-size:.9rem;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}
+.t{margin:8px 0 0;font-size:.85rem;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:6px 10px}
+.t::before{content:"💡 "}
+.tools{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.tools .btn{font-size:.78rem;padding:3px 8px}
+.ed{font-size:.72rem;color:var(--amber);margin-left:auto;align-self:center}
+.qa textarea{width:100%;min-height:120px;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);line-height:1.5}
+.qa label.fl{display:block;font-size:.78rem;color:var(--mute);margin-top:6px}
+
+body.noko .k,body.notip .t{display:none}
+body.memo .qa:not(.show) .a{filter:blur(6px);cursor:pointer;user-select:none}
+.hide{display:none!important}
+.empty{color:var(--mute);text-align:center;padding:40px 0}
+.foot{margin-top:40px;font-size:.8rem;color:var(--mute);text-align:center}
+
+@page{size:A4;margin:14mm 14mm 16mm}
+@media print{
+  :root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#bbb;--accent:#1f4a75;--teal:#0d5c50;--amber:#6b4600;--amber-soft:#fff}
+  body{font-size:10.5pt;line-height:1.5}
+  .bar,.chips,.tools,.ed,.foot,.noprint{display:none!important}
+  .wrap{max-width:none;padding:0}
+  body.memo .qa .a{filter:none!important}
+  .qa,.notes{break-inside:avoid;border-color:#bbb;padding:8px 12px;margin-bottom:8px}
+  h2.sec{break-before:page;margin-top:0}
+  h2.sec.first{break-before:auto}
+  h2.sec,h3.topic{break-after:avoid}
+  .a{font-size:10.5pt}
+  .t{border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="sub">윤석환 · OPIc 학습 노트</div>
+    <h1 id="title">OPIc IM 스크립트</h1>
+    <div class="goal"><span>현재 IL</span><span>목표 IM1 ~ IM2</span><span class="p" id="prog">외운 답변 0 / 0</span></div>
+  </header>
+
+  <div class="bar">
+    <div class="row">
+      <input type="search" id="q" placeholder="검색 (영어·한국어)" aria-label="검색">
+      <label class="tg"><input type="checkbox" id="optKo" checked>한국어</label>
+      <label class="tg"><input type="checkbox" id="optTip" checked>팁</label>
+      <label class="tg"><input type="checkbox" id="optMemo">암기 모드</label>
+      <select class="btn" id="rate" aria-label="읽기 속도"><option value="0.7">🐢 느리게</option><option value="0.85" selected>보통</option><option value="1">빠르게</option></select>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn pri" id="bPdf">🖨 인쇄 / PDF</button>
+      <button class="btn" id="bDocx">📄 DOCX 저장</button>
+      <button class="btn" id="bMd">⬇ 수정본 .md</button>
+      <a class="btn" id="bGh" href="https://github.com/momoiro-peach/wiki/edit/main/opic/scripts.md" target="_blank" rel="noopener" style="text-decoration:none">✏️ GitHub 원본 수정</a>
+      <button class="btn" id="bReset">편집 초기화</button>
+    </div>
+  </div>
+  <nav class="chips" id="chips"></nav>
+
+  <main id="main"><p class="empty">불러오는 중…</p></main>
+  <p class="foot">원본: <a href="scripts.md">opic/scripts.md</a> · 페이지에서 고친 내용은 이 기기 브라우저에만 저장됩니다. 영구 반영은 '수정본 .md' 를 GitHub에 올리세요.</p>
+</div>
+
+<script>
+const LS_EDIT='opic.edits', LS_DONE='opic.done', LS_OPT='opic.opts';
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const plain=s=>s.replace(/\*\*/g,'');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+let doc, edits=load(LS_EDIT,{}), done=new Set(load(LS_DONE,[]));
+
+// scripts.md → {title, sections:[{title, topics:[{title, items:[{note}|{lb,q,a,k,t,id}]}]}]}
+function parse(md){
+  const d={title:'',sections:[]}; let s,t,qa;
+  for(const raw of md.split(/\r?\n/)){
+    const l=raw.trim(); if(!l) continue; let m;
+    if(l.startsWith('### ')){t={title:l.slice(4),items:[]};s.topics.push(t);qa=null}
+    else if(l.startsWith('## ')){s={title:l.slice(3),topics:[]};d.sections.push(s);t=null;qa=null}
+    else if(l.startsWith('# ')) d.title=l.slice(2);
+    else if(m=l.match(/^Q(\d*)\)\s*(.*)$/)){qa={lb:'Q'+m[1],q:m[2],a:'',k:'',t:''};qa.id=t.title+'|'+qa.lb+'|'+qa.q;t.items.push(qa)}
+    else if(qa&&(m=l.match(/^([AKT])\)\s*(.*)$/))) qa[m[1].toLowerCase()]=m[2];
+    else if(t){qa=null;t.items.push({note:l.replace(/^- /,'')})}
+  }
+  return d;
+}
+const val=(it,f)=>edits[it.id]?.[f]??it[f];
+
+function serialize(){
+  let o='# '+doc.title+'\n';
+  for(const s of doc.sections){
+    o+='\n## '+s.title+'\n';
+    for(const t of s.topics){
+      o+='\n### '+t.title+'\n'; let prevQa=false;
+      for(const it of t.items){
+        if(it.note!=null){o+='- '+it.note+'\n';prevQa=false;continue}
+        if(prevQa) o+='\n';
+        o+=`${it.lb}) ${it.q}\nA) ${val(it,'a')}\n`;
+        if(val(it,'k')) o+='K) '+val(it,'k')+'\n';
+        if(val(it,'t')) o+='T) '+val(it,'t')+'\n';
+        prevQa=true;
+      }
+    }
+  }
+  return o;
+}
+
+function render(){
+  $('#title').textContent=doc.title; document.title=doc.title;
+  $('#chips').innerHTML=doc.sections.map((s,i)=>`<a href="#s${i}">${esc(s.title.replace(/\s*\(.*\)/,''))}</a>`).join('');
+  let h='';
+  doc.sections.forEach((s,i)=>{
+    h+=`<section data-sec><h2 class="sec${i?'':' first'}" id="s${i}">${esc(s.title)}</h2>`;
+    for(const t of s.topics){
+      h+=`<div data-topic><h3 class="topic">${esc(t.title)}</h3>`;
+      const notes=t.items.filter(x=>x.note!=null);
+      if(notes.length) h+=`<ul class="notes" data-item>${notes.map(n=>`<li>${inline(n.note)}</li>`).join('')}</ul>`;
+      for(const it of t.items) if(it.note==null) h+=qaHtml(it);
+      h+='</div>';
+    }
+    h+='</section>';
+  });
+  $('#main').innerHTML=h; progress(); filter();
+}
+function qaHtml(it){
+  const k=val(it,'k'),t=val(it,'t'),i=esc(it.id);
+  return `<article class="qa${done.has(it.id)?' done':''}" data-item data-id="${i}">
+  <div class="q"><span class="lb">${esc(it.lb)}</span><span class="tx">${inline(it.q)}</span></div>
+  <p class="a">${inline(val(it,'a'))}</p>${k?`<p class="k">${inline(k)}</p>`:''}${t?`<p class="t">${inline(t)}</p>`:''}
+  <div class="tools"><button class="btn" data-act="sq">🔊 질문</button><button class="btn" data-act="sa">🔊 답변</button><button class="btn" data-act="stop">⏹</button><button class="btn" data-act="edit">✏️ 편집</button><button class="btn" data-act="done">${done.has(it.id)?'✅ 외움':'☐ 외움'}</button>${edits[it.id]?'<span class="ed">수정됨</span>':''}</div></article>`;
+}
+const items=()=>doc.sections.flatMap(s=>s.topics.flatMap(t=>t.items.filter(x=>x.note==null)));
+const byId=id=>items().find(x=>x.id===id);
+function progress(){const all=items();$('#prog').textContent=`외운 답변 ${all.filter(x=>done.has(x.id)).length} / ${all.length}`}
+
+function filter(){
+  const w=$('#q').value.trim().toLowerCase();
+  document.querySelectorAll('[data-item]').forEach(el=>el.classList.toggle('hide',!!w&&!el.textContent.toLowerCase().includes(w)));
+  document.querySelectorAll('[data-topic],[data-sec]').forEach(el=>el.classList.toggle('hide',!!w&&!el.querySelector('[data-item]:not(.hide)')));
+}
+
+// 듣기 (브라우저 내장 음성)
+let voice;
+function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang));voice=v.find(x=>/Google|Samantha|Natural/i.test(x.name))||v[0]}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(text){
+  if(!('speechSynthesis' in window)) return alert('이 브라우저는 음성 읽기를 지원하지 않습니다.');
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(plain(text)); u.lang='en-US'; u.rate=+$('#rate').value; if(voice) u.voice=voice;
+  speechSynthesis.speak(u);
+}
+
+$('#main').addEventListener('click',e=>{
+  const card=e.target.closest('.qa'); if(!card) return;
+  const it=byId(card.dataset.id), act=e.target.closest('[data-act]')?.dataset.act;
+  if(!act){ if(e.target.closest('.a')) card.classList.toggle('show'); return }
+  if(act==='sq') speak(it.q);
+  if(act==='sa') speak(val(it,'a'));
+  if(act==='stop') speechSynthesis.cancel();
+  if(act==='done'){done.has(it.id)?done.delete(it.id):done.add(it.id);save(LS_DONE,[...done]);card.outerHTML=qaHtml(it);progress()}
+  if(act==='edit'){
+    card.querySelector('.tools').outerHTML=`<div class="noprint"><label class="fl">영어 답변 (**굵게** 가능)</label><textarea data-f="a">${esc(val(it,'a'))}</textarea>
+    <label class="fl">한국어 해석</label><textarea data-f="k" style="min-height:80px">${esc(val(it,'k'))}</textarea>
+    <label class="fl">팁</label><textarea data-f="t" style="min-height:50px">${esc(val(it,'t'))}</textarea>
+    <div class="tools"><button class="btn pri" data-act="save">저장</button><button class="btn" data-act="cancel">취소</button>${edits[it.id]?'<button class="btn" data-act="revert">원본으로</button>':''}</div></div>`;
+  }
+  if(act==='save'){
+    const e2={}; card.querySelectorAll('textarea').forEach(ta=>e2[ta.dataset.f]=ta.value.replace(/\s*\n\s*/g,' ').trim());
+    if(['a','k','t'].every(f=>e2[f]===it[f])) delete edits[it.id]; else edits[it.id]=e2;
+    save(LS_EDIT,edits); card.outerHTML=qaHtml(it);
+  }
+  if(act==='cancel') card.outerHTML=qaHtml(it);
+  if(act==='revert'){delete edits[it.id];save(LS_EDIT,edits);card.outerHTML=qaHtml(it)}
+});
+
+// 옵션
+const opts=load(LS_OPT,{ko:true,tip:true,memo:false});
+function applyOpts(){
+  $('#optKo').checked=opts.ko;$('#optTip').checked=opts.tip;$('#optMemo').checked=opts.memo;
+  document.body.classList.toggle('noko',!opts.ko);document.body.classList.toggle('notip',!opts.tip);document.body.classList.toggle('memo',opts.memo);
+  if(!opts.memo) document.querySelectorAll('.qa.show').forEach(x=>x.classList.remove('show'));
+}
+[['#optKo','ko'],['#optTip','tip'],['#optMemo','memo']].forEach(([s,k])=>$(s).addEventListener('change',e=>{opts[k]=e.target.checked;save(LS_OPT,opts);applyOpts()}));
+$('#q').addEventListener('input',filter);
+$('#bPdf').onclick=()=>{$('#q').value='';filter();window.print()};
+$('#bMd').onclick=()=>download(new Blob([serialize()],{type:'text/markdown;charset=utf-8'}),'scripts.md');
+$('#bDocx').onclick=()=>download(makeDocx(),'OPIc_IM_스크립트.docx');
+$('#bReset').onclick=()=>{if(Object.keys(edits).length&&confirm('이 기기에서 수정한 내용을 모두 지우고 원본으로 되돌릴까요?')){edits={};save(LS_EDIT,edits);render()}};
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+// DOCX (A4) — 외부 라이브러리 없이 최소 OOXML + 무압축 ZIP 생성. 한국어/팁 표시 옵션 반영.
+function makeDocx(){
+  const x=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const runs=(s,rp='')=>s.split(/\*\*/).map((p,i)=>p?`<w:r><w:rPr>${i%2&&!rp.includes('<w:b/>')?'<w:b/>':''}${rp}</w:rPr><w:t xml:space="preserve">${x(p)}</w:t></w:r>`:'').join('');
+  const P=(body,{style,sp=80,keep,brk}={})=>`<w:p><w:pPr>${style?`<w:pStyle w:val="${style}"/>`:''}${keep?'<w:keepNext/>':''}${brk?'<w:pageBreakBefore/>':''}<w:spacing w:after="${sp}"/></w:pPr>${body}</w:p>`;
+  let b=P(runs(doc.title),{style:'Title'});
+  doc.sections.forEach((s,i)=>{
+    b+=P(runs(s.title),{style:'Heading1',brk:i>0});
+    for(const t of s.topics){
+      b+=P(runs(t.title),{style:'Heading2'});
+      for(const it of t.items){
+        if(it.note!=null){b+=P(runs('• '+it.note));continue}
+        b+=P(runs(`${it.lb}) ${it.q}`,'<w:b/><w:color w:val="1F4A75"/>'),{keep:1,sp:60});
+        b+=P(runs(val(it,'a')),{sp:60});
+        if(opts.ko&&val(it,'k')) b+=P(runs(val(it,'k'),'<w:color w:val="555555"/><w:sz w:val="19"/>'),{sp:60});
+        if(opts.tip&&val(it,'t')) b+=P(runs('TIP: '+val(it,'t'),'<w:i/><w:color w:val="8A5A00"/><w:sz w:val="18"/>'));
+        b+=P('',{sp:120});
+      }
+    }
+  });
+  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const document_=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const hs=(id,sz,col,extra='')=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${id==='Title'?'Title':'heading '+id.slice(-1)}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/>${extra}</w:pPr><w:rPr><w:b/><w:color w:val="${col}"/><w:sz w:val="${sz}"/></w:rPr></w:style>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Malgun Gothic" w:cs="Calibri"/><w:sz w:val="21"/><w:lang w:val="en-US" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="288" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${hs('Title',36,'1F4A75')}${hs('Heading1',30,'1F4A75','<w:outlineLvl w:val="0"/>')}${hs('Heading2',24,'0D5C50','<w:outlineLvl w:val="1"/>')}</w:styles>`;
+  return zip({
+    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+    'word/_rels/document.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'word/document.xml':document_,
+    'word/styles.xml':styles
+  });
+}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}return t})();
+const crc32=b=>{let c=~0;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return ~c>>>0};
+function zip(files){
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  for(const [name,str] of Object.entries(files)){
+    const n=enc.encode(name), d=enc.encode(str), c=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[8,0,2],[14,c,4],[18,d.length,4],[22,d.length,4],[26,n.length,2]].forEach(([o,v,s])=>s===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+    const ch=new DataView(new ArrayBuffer(46));
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[16,c,4],[20,d.length,4],[24,d.length,4],[28,n.length,2],[42,off,4]].forEach(([o,v,s])=>s===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+    parts.push(h,n,d); cen.push(ch,n); off+=30+n.length+d.length;
+  }
+  const size=cen.reduce((a,p)=>a+p.byteLength,0), e=new DataView(new ArrayBuffer(22)), cnt=Object.keys(files).length;
+  [[0,0x06054b50,4],[8,cnt,2],[10,cnt,2],[12,size,4],[16,off,4]].forEach(([o,v,s])=>s===4?e.setUint32(o,v,true):e.setUint16(o,v,true));
+  return new Blob([...parts,...cen,e],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+
+applyOpts();
+fetch('scripts.md',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(md=>{doc=parse(md);render()})
+  .catch(e=>{$('#main').innerHTML=`<p class="empty">스크립트를 불러오지 못했습니다 (${esc(String(e))}).</p>`});
+</script>
+</body>
+</html>
